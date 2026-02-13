@@ -1,0 +1,98 @@
+:root {
+    --neon-blue: #00f2ff;
+    --neon-pink: #ff00ff;
+    --neon-purple: #bc13fe;
+    --bg-dark: #050505;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-dark);
+    color: white;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+#game-container {
+    position: relative;
+    box-shadow: 0 0 20px var(--neon-purple);
+    border: 2px solid var(--neon-blue);
+}
+
+canvas {
+    display: block;
+    background: radial-gradient(circle at center, #111 0%, #050505 100%);
+}
+
+#ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 24px;
+    text-shadow: 0 0 10px var(--neon-blue);
+}
+
+#overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: auto;
+    background: rgba(0, 0, 0, 0.85);
+    padding: 40px;
+    border: 1px solid var(--neon-pink);
+    border-radius: 10px;
+    display: none;
+    box-shadow: 0 0 30px var(--neon-pink);
+}
+
+h1 {
+    color: var(--neon-pink);
+    margin-top: 0;
+    font-size: 48px;
+    text-transform: uppercase;
+    letter-spacing: 5px;
+}
+
+.btn {
+    background: transparent;
+    color: var(--neon-blue);
+    border: 2px solid var(--neon-blue);
+    padding: 10px 30px;
+    font-size: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.3s;
+    margin-top: 20px;
+    text-transform: uppercase;
+}
+
+.btn:hover {
+    background: var(--neon-blue);
+    color: black;
+    box-shadow: 0 0 20px var(--neon-blue);
+}
+
+.controls-hint {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #888;
+}
