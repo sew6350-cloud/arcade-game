@@ -15,8 +15,9 @@ const SHIP_SIZE = 30;
 const SHIP_THRUST = 5; 
 const SHIP_TURN_SPEED = 360; 
 const LASER_MAX = 10; 
-const LASER_SPD = 500; 
+const LASER_SPD = 600; // Increased speed for snappier feel
 const LASER_DIST = 0.6; 
+const LASER_COOLDOWN = 0.15; // Added cooldown in seconds between shots
 const ASTEROID_NUM = 3; 
 const ASTEROID_SIZE = 100; 
 const ASTEROID_SPD = 50; 
@@ -74,6 +75,7 @@ function newShip() {
         blinkTime: Math.ceil(SHIP_INV_DUR * FPS),
         blinkNum: Math.ceil(SHIP_INV_DUR / SHIP_BLINK_DUR),
         canShoot: true,
+        shootCooldown: 0, // Current cooldown remaining
         thrusting: false,
         thrust: { x: 0, y: 0 }
     };
@@ -119,7 +121,7 @@ function distBetweenPoints(x1, y1, x2, y2) {
 }
 
 function shootLaser() {
-    if (lasers.length < LASER_MAX) {
+    if (lasers.length < LASER_MAX && ship.shootCooldown <= 0) {
         lasers.push({
             x: ship.x + 4 / 3 * ship.r * Math.cos(ship.a),
             y: ship.y - 4 / 3 * ship.r * Math.sin(ship.a),
@@ -127,6 +129,25 @@ function shootLaser() {
             yv: -LASER_SPD * Math.sin(ship.a) / FPS,
             dist: 0
         });
+        
+        // Add recoil to ship movement
+        ship.thrust.x -= 0.5 * Math.cos(ship.a);
+        ship.thrust.y += 0.5 * Math.sin(ship.a);
+        
+        // Start cooldown
+        ship.shootCooldown = Math.ceil(LASER_COOLDOWN * FPS);
+
+        // Add muzzle flash particles
+        for(let i=0; i<3; i++) {
+            particles.push({
+                x: ship.x + 4/3 * ship.r * Math.cos(ship.a),
+                y: ship.y - 4/3 * ship.r * Math.sin(ship.a),
+                xv: (Math.random() - 0.5) * 2 + (ship.thrust.x),
+                yv: (Math.random() - 0.5) * 2 + (ship.thrust.y),
+                life: 10,
+                color: '#fff'
+            });
+        }
     }
 }
 
@@ -176,11 +197,12 @@ function update() {
     if (keys['ArrowLeft']) ship.a += SHIP_TURN_SPEED / 180 * Math.PI / FPS;
     if (keys['ArrowRight']) ship.a -= SHIP_TURN_SPEED / 180 * Math.PI / FPS;
     
+    // Updated shoot logic for rapid fire/cooldown
     if (keys['Space']) {
-        if (ship.canShoot) shootLaser();
-        ship.canShoot = false;
-    } else {
-        ship.canShoot = true;
+        shootLaser();
+    }
+    if (ship.shootCooldown > 0) {
+        ship.shootCooldown--;
     }
 
     ship.x += ship.thrust.x;
